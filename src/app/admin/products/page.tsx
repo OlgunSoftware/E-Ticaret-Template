@@ -17,7 +17,7 @@ async function buildBaseUrl() {
 }
 
 async function getAllProducts(): Promise<Product[]> {
-  const cookieHeader = cookies().toString();
+  const cookieHeader = (await cookies()).toString();
   const base = await buildBaseUrl();
   const res = await fetch(`${base}/api/admin/products`, { cache: 'no-store', headers: { Cookie: cookieHeader } });
   if (!res.ok) return [] as Product[];
@@ -25,7 +25,7 @@ async function getAllProducts(): Promise<Product[]> {
 }
 
 async function getCategories(): Promise<Category[]> {
-  const cookieHeader = cookies().toString();
+  const cookieHeader = (await cookies()).toString();
   const base = await buildBaseUrl();
   const res = await fetch(`${base}/api/admin/categories`, { cache: 'no-store', headers: { Cookie: cookieHeader } });
   if (!res.ok) return [] as Category[];
@@ -46,7 +46,17 @@ export default async function AdminProductsPage() {
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-xl font-semibold">Ürünler · Stok/Kategori/Resim Yönetimi</h2>
       </div>
-  <CreateProductForm categories={categories} />
+
+      {/* Kategori oluştur (ayrı form, nested form hatasını önlemek için burada) */}
+      <div className="mb-4 bg-white rounded-xl p-3 shadow-sm border">
+        <div className="flex items-center gap-3 flex-wrap">
+          <div className="text-sm font-medium text-gray-700">Kategori Ekle:</div>
+          <CreateCategoryInline />
+          <div className="text-xs text-gray-500 ml-auto">Toplam kategori: {categories.length}</div>
+        </div>
+      </div>
+
+      <CreateProductForm categories={categories} />
   <div className="h-4" />
       <div className="grid gap-3">
         {products.map((p) => (
@@ -138,14 +148,13 @@ function CreateProductForm({ categories }: { categories: Category[] }) {
       <input name="currency" defaultValue="TRY" maxLength={3} className="rounded-lg px-3 py-2 text-sm uppercase bg-gray-50 focus:bg-white focus:ring-2 focus:ring-black/10 outline-none" />
       <input name="stock" type="number" min={0} defaultValue={0} placeholder="Stok" className="rounded-lg px-3 py-2 text-sm bg-gray-50 focus:bg-white focus:ring-2 focus:ring-black/10 outline-none" />
       <input name="image_url" placeholder="Resim URL" className="rounded-lg px-3 py-2 text-sm md:col-span-3 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-black/10 outline-none" />
-      <textarea name="description_md" placeholder="Açıklama (Markdown)" className="rounded-lg px-3 py-2 text-sm md:col-span-3 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-black/10 outline-none" rows={2} />
+  <textarea name="description_md" placeholder="Açıklama (Markdown)" className="rounded-lg px-3 py-2 text-sm md:col-span-3 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-black/10 outline-none" rows={2} />
       <select name="category_id" className="rounded-lg px-3 py-2 text-sm md:col-span-2 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-black/10 outline-none">
         <option value="">Kategori (opsiyonel)</option>
         {categories.map(c => (
           <option key={c.id} value={c.id}>{c.name}</option>
         ))}
       </select>
-      <CreateCategoryInline />
       <div className="md:col-span-6 flex justify-end">
         <button className="px-3 py-1.5 bg-black text-white rounded text-xs">Ürün Ekle</button>
       </div>
