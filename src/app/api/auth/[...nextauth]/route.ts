@@ -3,6 +3,10 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 
+const isProd = process.env.NODE_ENV === 'production' && (
+  (process.env.NEXTAUTH_URL || '').startsWith('https://') || process.env.VERCEL === '1'
+);
+
 export const authOptions = {
   trustHost: true,
   providers: [
@@ -75,34 +79,65 @@ export const authOptions = {
   pages: {
     signIn: "/account",
   },
-  cookies: {
-    sessionToken: {
-      name: `__Secure-next-auth.session-token`,
-      options: {
-        httpOnly: true,
-        sameSite: 'lax',
-        path: '/',
-        secure: true,
+  // Use secure cookie names/flags only in production over HTTPS; fall back to defaults in dev/local
+  cookies: isProd
+    ? {
+        sessionToken: {
+          name: `__Secure-next-auth.session-token`,
+          options: {
+            httpOnly: true,
+            sameSite: 'lax',
+            path: '/',
+            secure: true,
+          },
+        },
+        callbackUrl: {
+          name: `__Secure-next-auth.callback-url`,
+          options: {
+            sameSite: 'lax',
+            path: '/',
+            secure: true,
+          },
+        },
+        csrfToken: {
+          name: `__Host-next-auth.csrf-token`,
+          options: {
+            httpOnly: false,
+            sameSite: 'lax',
+            path: '/',
+            secure: true,
+          },
+        },
+      }
+    : {
+        // Dev/local: allow non-secure cookies so localhost over http works
+        sessionToken: {
+          name: `next-auth.session-token`,
+          options: {
+            httpOnly: true,
+            sameSite: 'lax',
+            path: '/',
+            secure: false,
+          },
+        },
+        callbackUrl: {
+          name: `next-auth.callback-url`,
+          options: {
+            sameSite: 'lax',
+            path: '/',
+            secure: false,
+          },
+        },
+        csrfToken: {
+          name: `next-auth.csrf-token`,
+          options: {
+            httpOnly: false,
+            sameSite: 'lax',
+            path: '/',
+            secure: false,
+          },
+        },
       },
-    },
-    callbackUrl: {
-      name: `__Secure-next-auth.callback-url`,
-      options: {
-        sameSite: 'lax',
-        path: '/',
-        secure: true,
-      },
-    },
-    csrfToken: {
-      name: `__Host-next-auth.csrf-token`,
-      options: {
-        httpOnly: false,
-        sameSite: 'lax',
-        path: '/',
-        secure: true,
-      },
-    },
-  },
 };
 
 const handler = NextAuth(authOptions as any);
