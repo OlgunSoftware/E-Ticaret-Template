@@ -102,7 +102,7 @@ function AdminStockInlineForm({ productId, stock }: { productId: number; stock: 
       const newStockStr = formData.get('stock') as string | null;
       const newStock = newStockStr ? parseInt(newStockStr, 10) : NaN;
       if (Number.isNaN(newStock) || newStock < 0) return;
-  const cookieHeader = cookies().toString();
+  const cookieHeader = (await cookies()).toString();
   const base = await buildBaseUrl();
   await fetch(`${base}/api/products/stock`, {
         method: 'PATCH',
@@ -133,7 +133,7 @@ function CreateProductForm({ categories }: { categories: Category[] }) {
       const price = Number(priceStr);
       const stock = parseInt(stockStr, 10);
       if (!title || Number.isNaN(price) || price < 0 || Number.isNaN(stock) || stock < 0) return;
-  const cookieHeader = cookies().toString();
+  const cookieHeader = (await cookies()).toString();
   const base = await buildBaseUrl();
   await fetch(`${base}/api/admin/products`, {
         method: 'POST',
@@ -169,7 +169,7 @@ function AdminPriceInlineForm({ productId, price }: { productId: number; price: 
       const priceStr = formData.get('price') as string | null;
       const newPrice = priceStr ? Number(priceStr) : NaN;
       if (Number.isNaN(newPrice) || newPrice < 0) return;
-  const cookieHeader = cookies().toString();
+  const cookieHeader = (await cookies()).toString();
   const base = await buildBaseUrl();
   await fetch(`${base}/api/products/price`, {
         method: 'PATCH',
@@ -188,7 +188,7 @@ function DeleteProductButton({ productId }: { productId: number }) {
   return (
     <form action={async () => {
       "use server";
-  const cookieHeader = cookies().toString();
+  const cookieHeader = (await cookies()).toString();
   const base = await buildBaseUrl();
   await fetch(`${base}/api/admin/products`, {
         method: 'DELETE',
@@ -210,7 +210,7 @@ function AdminCurrencyInlineForm({ productId, currency }: { productId: number; c
       "use server";
       const c = (formData.get('currency') as string | null)?.toUpperCase();
       if (!c || !/^[A-Z]{3}$/.test(c)) return;
-  const cookieHeader = cookies().toString();
+  const cookieHeader = (await cookies()).toString();
   const base = await buildBaseUrl();
   await fetch(`${base}/api/products/price`, {
         method: 'PATCH',
@@ -230,7 +230,7 @@ function AdminImageInlineForm({ productId, imageUrl }: { productId: number; imag
     <form action={async (formData: FormData) => {
       "use server";
       const url = (formData.get('image_url') as string | null)?.trim() || '';
-      const cookieHeader = cookies().toString();
+  const cookieHeader = (await cookies()).toString();
       const base = await buildBaseUrl();
       await fetch(`${base}/api/admin/products`, {
         method: 'PATCH',
@@ -251,7 +251,7 @@ function AdminCategoryInlineForm({ productId, categoryId, categories }: { produc
       "use server";
       const cidStr = (formData.get('category_id') as string | null) || '';
       const cid = cidStr ? Number(cidStr) : null;
-      const cookieHeader = cookies().toString();
+  const cookieHeader = (await cookies()).toString();
       const base = await buildBaseUrl();
       await fetch(`${base}/api/admin/products`, {
         method: 'PATCH',
@@ -277,13 +277,16 @@ function CreateCategoryInline() {
       "use server";
       const name = (formData.get('new_category') as string | null)?.trim() || '';
       if (!name) return;
-      const cookieHeader = cookies().toString();
+      const cookieHeader = (await cookies()).toString();
       const base = await buildBaseUrl();
-      await fetch(`${base}/api/admin/categories`, {
+      const res = await fetch(`${base}/api/admin/categories`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Cookie: cookieHeader },
         body: JSON.stringify({ name })
       });
+      if (!res.ok) {
+        console.error('Kategori ekleme hatası', await res.text());
+      }
       revalidatePath('/admin/products');
     }} className="flex items-center gap-2 md:col-span-2">
       <input name="new_category" className="flex-1 border rounded px-2 py-1 text-sm" placeholder="Yeni kategori ekle" />
