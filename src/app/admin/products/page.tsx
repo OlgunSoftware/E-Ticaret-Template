@@ -5,7 +5,9 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { revalidatePath } from "next/cache";
 import type { NextAuthOptions } from "next-auth";
 
-type Product = { id: number; title: string; slug: string; stock: number; price: number; currency: string; };
+type Product = { id: number; title: string; slug: string; stock: number; price: number; currency: string; category_id?: number | null; images?: { id: number; url: string }[] };
+
+type Category = { id: number; name: string };
 
 async function buildBaseUrl() {
   const h = await headers();
@@ -22,6 +24,14 @@ async function getAllProducts(): Promise<Product[]> {
   return res.json();
 }
 
+async function getCategories(): Promise<Category[]> {
+  const cookieHeader = cookies().toString();
+  const base = await buildBaseUrl();
+  const res = await fetch(`${base}/api/admin/categories`, { cache: 'no-store', headers: { Cookie: cookieHeader } });
+  if (!res.ok) return [] as Category[];
+  return res.json();
+}
+
 export default async function AdminProductsPage() {
   const session = await getServerSession(authOptions as unknown as NextAuthOptions);
   const role = (session?.user as any)?.role ?? 'customer';
@@ -29,19 +39,19 @@ export default async function AdminProductsPage() {
     redirect("/account");
   }
 
-  const products = await getAllProducts();
+  const [products, categories] = await Promise.all([getAllProducts(), getCategories()]);
 
   return (
     <div className="bg-white rounded-xl shadow p-4">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xl font-semibold">Ürünler · Stok Yönetimi</h2>
+        <h2 className="text-xl font-semibold">Ürünler · Stok/Kategori/Resim Yönetimi</h2>
       </div>
-  <CreateProductForm />
+  <CreateProductForm categories={categories} />
   <div className="h-4" />
       <div className="grid gap-3">
         {products.map((p) => (
           <div key={p.id} className="rounded-xl shadow-md bg-white p-4">
-            <div className="grid grid-cols-1 md:grid-cols-[80px_1.2fr_1fr_180px_150px_180px_140px_100px] items-center gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-[80px_1.2fr_1fr_180px_150px_220px_220px_100px] items-center gap-3">
               <div className="font-mono text-sm text-gray-600">#{p.id}</div>
               <div className="font-medium text-gray-900 truncate">{p.title}</div>
               <div className="text-gray-500 truncate">{p.slug}</div>
@@ -54,7 +64,12 @@ export default async function AdminProductsPage() {
               <div>
                 <AdminStockInlineForm productId={p.id} stock={p.stock} />
               </div>
-              <div className="text-xs text-gray-500">Kaydet ile güncelle</div>
+              <div>
+                <AdminCategoryInlineForm productId={p.id} categoryId={p.category_id ?? null} categories={categories} />
+              </div>
+              <div>
+                <AdminImageInlineForm productId={p.id} imageUrl={p.images?.[0]?.url ?? ''} />
+              </div>
               <div>
                 <DeleteProductButton productId={p.id} />
               </div>
@@ -92,7 +107,7 @@ function AdminStockInlineForm({ productId, stock }: { productId: number; stock: 
   );
 }
 
-function CreateProductForm() {
+function CreateProductForm({ categories }: { categories: Category[] }) {
   return (
     <form action={async (formData: FormData) => {
       "use server";
@@ -103,6 +118,8 @@ function CreateProductForm() {
       const stockStr = (formData.get('stock') as string | null) || '0';
   const description_md = (formData.get('description_md') as string | null) || '';
   const image_url = (formData.get('image_url') as string | null) || '';
+      const category_id_str = (formData.get('category_id') as string | null) || '';
+      const category_id = category_id_str ? Number(category_id_str) : null;
       const price = Number(priceStr);
       const stock = parseInt(stockStr, 10);
       if (!title || Number.isNaN(price) || price < 0 || Number.isNaN(stock) || stock < 0) return;
@@ -111,7 +128,7 @@ function CreateProductForm() {
   await fetch(`${base}/api/admin/products`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Cookie: cookieHeader },
-  body: JSON.stringify({ title, slug, price, currency, stock, description_md, image_url })
+  body: JSON.stringify({ title, slug, price, currency, stock, description_md, image_url, category_id })
       });
       revalidatePath('/admin/products');
     }} className="grid grid-cols-1 md:grid-cols-6 gap-3 bg-white rounded-xl p-4 shadow-md">
@@ -122,6 +139,13 @@ function CreateProductForm() {
       <input name="stock" type="number" min={0} defaultValue={0} placeholder="Stok" className="rounded-lg px-3 py-2 text-sm bg-gray-50 focus:bg-white focus:ring-2 focus:ring-black/10 outline-none" />
       <input name="image_url" placeholder="Resim URL" className="rounded-lg px-3 py-2 text-sm md:col-span-3 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-black/10 outline-none" />
       <textarea name="description_md" placeholder="Açıklama (Markdown)" className="rounded-lg px-3 py-2 text-sm md:col-span-3 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-black/10 outline-none" rows={2} />
+      <select name="category_id" className="rounded-lg px-3 py-2 text-sm md:col-span-2 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-black/10 outline-none">
+        <option value="">Kategori (opsiyonel)</option>
+        {categories.map(c => (
+          <option key={c.id} value={c.id}>{c.name}</option>
+        ))}
+      </select>
+      <CreateCategoryInline />
       <div className="md:col-span-6 flex justify-end">
         <button className="px-3 py-1.5 bg-black text-white rounded text-xs">Ürün Ekle</button>
       </div>
@@ -188,6 +212,73 @@ function AdminCurrencyInlineForm({ productId, currency }: { productId: number; c
     }} className="flex items-center gap-2">
       <input name="currency" defaultValue={currency} maxLength={3} className="w-20 uppercase border rounded px-2 py-1 text-sm" />
       <button className="px-3 py-1.5 bg-black text-white rounded text-xs">Kaydet</button>
+    </form>
+  );
+}
+
+function AdminImageInlineForm({ productId, imageUrl }: { productId: number; imageUrl: string; }) {
+  return (
+    <form action={async (formData: FormData) => {
+      "use server";
+      const url = (formData.get('image_url') as string | null)?.trim() || '';
+      const cookieHeader = cookies().toString();
+      const base = await buildBaseUrl();
+      await fetch(`${base}/api/admin/products`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookieHeader },
+        body: JSON.stringify({ id: productId, image_url: url })
+      });
+      revalidatePath('/admin/products');
+    }} className="flex items-center gap-2">
+      <input name="image_url" defaultValue={imageUrl} className="w-48 border rounded px-2 py-1 text-sm" placeholder="Görsel URL" />
+      <button className="px-3 py-1.5 bg-black text-white rounded text-xs">Kaydet</button>
+    </form>
+  );
+}
+
+function AdminCategoryInlineForm({ productId, categoryId, categories }: { productId: number; categoryId: number | null; categories: Category[]; }) {
+  return (
+    <form action={async (formData: FormData) => {
+      "use server";
+      const cidStr = (formData.get('category_id') as string | null) || '';
+      const cid = cidStr ? Number(cidStr) : null;
+      const cookieHeader = cookies().toString();
+      const base = await buildBaseUrl();
+      await fetch(`${base}/api/admin/products`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookieHeader },
+        body: JSON.stringify({ id: productId, category_id: cid })
+      });
+      revalidatePath('/admin/products');
+    }} className="flex items-center gap-2">
+      <select name="category_id" defaultValue={categoryId ?? ''} className="w-48 border rounded px-2 py-1 text-sm">
+        <option value="">Kategori Yok</option>
+        {categories.map(c => (
+          <option key={c.id} value={c.id}>{c.name}</option>
+        ))}
+      </select>
+      <button className="px-3 py-1.5 bg-black text-white rounded text-xs">Kaydet</button>
+    </form>
+  );
+}
+
+function CreateCategoryInline() {
+  return (
+    <form action={async (formData: FormData) => {
+      "use server";
+      const name = (formData.get('new_category') as string | null)?.trim() || '';
+      if (!name) return;
+      const cookieHeader = cookies().toString();
+      const base = await buildBaseUrl();
+      await fetch(`${base}/api/admin/categories`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cookieHeader },
+        body: JSON.stringify({ name })
+      });
+      revalidatePath('/admin/products');
+    }} className="flex items-center gap-2 md:col-span-2">
+      <input name="new_category" className="flex-1 border rounded px-2 py-1 text-sm" placeholder="Yeni kategori ekle" />
+      <button className="px-3 py-1.5 bg-gray-700 text-white rounded text-xs">Kategori Ekle</button>
     </form>
   );
 }

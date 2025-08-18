@@ -14,7 +14,11 @@ export async function GET() {
 
     const products = await prisma.product.findMany({
       orderBy: { created_at: 'desc' },
-      select: { id: true, title: true, slug: true, stock: true, price: true, currency: true }
+      select: {
+        id: true, title: true, slug: true, stock: true, price: true, currency: true,
+        category_id: true,
+        images: { where: { is_primary: true }, take: 1, select: { id: true, url: true } }
+      }
     });
     return NextResponse.json(products);
   } catch (err) {
@@ -26,6 +30,43 @@ export async function GET() {
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
+
+export async function PATCH(req: Request) {
+  try {
+    const session = await getServerSession(authOptions as unknown as NextAuthOptions);
+    const role = (session?.user as any)?.role ?? "customer";
+    if (role !== "admin" && role !== "staff") {
+      return NextResponse.json({ error: "Yetkisiz" }, { status: 403 });
+    }
+
+    const body = await req.json().catch(() => null);
+    const id = Number(body?.id);
+    const image_url = typeof body?.image_url === 'string' ? body.image_url.trim() : undefined;
+    const category_id = body?.category_id === null ? null : (Number.isInteger(body?.category_id) ? Number(body.category_id) : undefined);
+    if (!Number.isInteger(id)) return NextResponse.json({ error: 'Geçersiz ürün' }, { status: 400 });
+
+    const updated = await prisma.$transaction(async (tx) => {
+      // Update category if provided
+      if (category_id !== undefined) {
+        await tx.product.update({ where: { id }, data: { category_id: category_id ?? null } });
+      }
+      // Update primary image if provided
+      if (typeof image_url === 'string') {
+        const primary = await tx.product_image.findFirst({ where: { product_id: id, is_primary: true }, select: { id: true } });
+        if (primary) {
+          await tx.product_image.update({ where: { id: primary.id }, data: { url: image_url } });
+        } else {
+          await tx.product_image.create({ data: { product_id: id, url: image_url, is_primary: true, position: 0 } });
+        }
+      }
+      return tx.product.findUnique({ where: { id }, select: { id: true } });
+    });
+    return NextResponse.json({ ok: true, id: updated?.id });
+  } catch (err) {
+    console.error('Admin product update error', err);
+    return NextResponse.json({ error: 'Sunucu hatası' }, { status: 500 });
+  }
+}
 
 export async function POST(req: Request) {
   try {
