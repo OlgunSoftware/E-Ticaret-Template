@@ -60,28 +60,40 @@ export default async function AdminProductsPage() {
   <div className="h-4" />
       <div className="grid gap-3">
         {products.map((p) => (
-          <div key={p.id} className="rounded-xl shadow-md bg-white p-4 overflow-x-auto">
-            <div className="min-w-[1200px] grid grid-cols-1 md:grid-cols-[80px_1.2fr_1fr_180px_150px_220px_220px_100px] items-center gap-3">
-              <div className="font-mono text-sm text-gray-600">#{p.id}</div>
-              <div className="font-medium text-gray-900 truncate">{p.title}</div>
-              <div className="text-gray-500 truncate">{p.slug}</div>
+          <div key={p.id} className="rounded-xl shadow-md bg-white p-4">
+            {/* Header: ID, Title, Slug, Delete */}
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <div className="text-xs text-gray-500 font-mono">#{p.id}</div>
+                <div className="text-base font-semibold text-gray-900 break-words mt-0.5">{p.title}</div>
+                <div className="text-sm text-gray-500 break-all">{p.slug}</div>
+              </div>
+              <div className="shrink-0">
+                <DeleteProductButton productId={p.id} />
+              </div>
+            </div>
+
+            {/* Fields in vertical layout (2 columns on >=sm) */}
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
+                <div className="text-xs text-gray-500 mb-1">Fiyat</div>
                 <AdminPriceInlineForm productId={p.id} price={p.price} />
               </div>
               <div>
+                <div className="text-xs text-gray-500 mb-1">Para Birimi</div>
                 <AdminCurrencyInlineForm productId={p.id} currency={p.currency} />
               </div>
               <div>
+                <div className="text-xs text-gray-500 mb-1">Stok</div>
                 <AdminStockInlineForm productId={p.id} stock={p.stock} />
               </div>
               <div>
+                <div className="text-xs text-gray-500 mb-1">Kategori</div>
                 <AdminCategoryInlineForm productId={p.id} categoryId={p.category_id ?? null} categories={categories} />
               </div>
-              <div>
+              <div className="sm:col-span-2">
+                <div className="text-xs text-gray-500 mb-1">Görsel URL</div>
                 <AdminImageInlineForm productId={p.id} imageUrl={p.images?.[0]?.url ?? ''} />
-              </div>
-              <div>
-                <DeleteProductButton productId={p.id} />
               </div>
             </div>
           </div>
@@ -111,7 +123,7 @@ function AdminStockInlineForm({ productId, stock }: { productId: number; stock: 
       });
   revalidatePath('/admin/products');
     }} className="flex items-center gap-2">
-      <input name="stock" defaultValue={stock} type="number" min={0} className="w-24 border rounded px-2 py-1 text-sm" />
+      <input name="stock" defaultValue={stock} type="number" min={0} className="w-full max-w-xs border rounded px-2 py-1 text-sm" />
       <button className="px-3 py-1.5 bg-black text-white rounded text-xs">Kaydet</button>
     </form>
   );
@@ -178,7 +190,7 @@ function AdminPriceInlineForm({ productId, price }: { productId: number; price: 
       });
   revalidatePath('/admin/products');
     }} className="flex items-center gap-2">
-      <input name="price" defaultValue={Number(price).toFixed(2)} step="0.01" min={0} type="number" className="w-28 border rounded px-2 py-1 text-sm" />
+      <input name="price" defaultValue={Number(price).toFixed(2)} step="0.01" min={0} type="number" className="w-full max-w-xs border rounded px-2 py-1 text-sm" />
       <button className="px-3 py-1.5 bg-black text-white rounded text-xs">Kaydet</button>
     </form>
   );
@@ -219,7 +231,7 @@ function AdminCurrencyInlineForm({ productId, currency }: { productId: number; c
       });
   revalidatePath('/admin/products');
     }} className="flex items-center gap-2">
-      <input name="currency" defaultValue={currency} maxLength={3} className="w-20 uppercase border rounded px-2 py-1 text-sm" />
+      <input name="currency" defaultValue={currency} maxLength={3} className="w-full max-w-[6rem] uppercase border rounded px-2 py-1 text-sm" />
       <button className="px-3 py-1.5 bg-black text-white rounded text-xs">Kaydet</button>
     </form>
   );
@@ -260,7 +272,7 @@ function AdminCategoryInlineForm({ productId, categoryId, categories }: { produc
       });
       revalidatePath('/admin/products');
     }} className="flex items-center gap-2">
-      <select name="category_id" defaultValue={categoryId ?? ''} className="w-48 border rounded px-2 py-1 text-sm">
+      <select name="category_id" defaultValue={categoryId ?? ''} className="w-full max-w-md border rounded px-2 py-1 text-sm">
         <option value="">Kategori Yok</option>
         {categories.map(c => (
           <option key={c.id} value={c.id}>{c.name}</option>
