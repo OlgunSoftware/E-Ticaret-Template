@@ -9,7 +9,7 @@ type Product = { id: number; title: string; slug: string; stock: number; price: 
 
 async function getAllProducts(): Promise<Product[]> {
   const cookieHeader = cookies().toString();
-  const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL || ''}/api/admin/products`, { cache: 'no-store', headers: { Cookie: cookieHeader } });
+  const res = await fetch(`/api/admin/products`, { cache: 'no-store', headers: { Cookie: cookieHeader } });
   if (!res.ok) return [] as Product[];
   return res.json();
 }
@@ -57,6 +57,10 @@ export default async function AdminProductsPage() {
     </div>
   );
 }
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 function AdminStockInlineForm({ productId, stock }: { productId: number; stock: number; }) {
   return (
