@@ -1,15 +1,23 @@
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { revalidatePath } from "next/cache";
 import type { NextAuthOptions } from "next-auth";
 
 type Product = { id: number; title: string; slug: string; stock: number; price: number; currency: string; };
 
+async function buildBaseUrl() {
+  const h = await headers();
+  const proto = h.get('x-forwarded-proto') || 'https';
+  const host = h.get('host') || (process.env.NEXTAUTH_URL ? new URL(process.env.NEXTAUTH_URL).host : 'localhost');
+  return `${proto}://${host}`;
+}
+
 async function getAllProducts(): Promise<Product[]> {
   const cookieHeader = cookies().toString();
-  const res = await fetch(`/api/admin/products`, { cache: 'no-store', headers: { Cookie: cookieHeader } });
+  const base = await buildBaseUrl();
+  const res = await fetch(`${base}/api/admin/products`, { cache: 'no-store', headers: { Cookie: cookieHeader } });
   if (!res.ok) return [] as Product[];
   return res.json();
 }
@@ -69,8 +77,9 @@ function AdminStockInlineForm({ productId, stock }: { productId: number; stock: 
       const newStockStr = formData.get('stock') as string | null;
       const newStock = newStockStr ? parseInt(newStockStr, 10) : NaN;
       if (Number.isNaN(newStock) || newStock < 0) return;
-      const cookieHeader = cookies().toString();
-      await fetch(`${process.env.NEXT_PUBLIC_BASE_URL || ''}/api/products/stock`, {
+  const cookieHeader = cookies().toString();
+  const base = await buildBaseUrl();
+  await fetch(`${base}/api/products/stock`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', Cookie: cookieHeader },
         body: JSON.stringify({ id: productId, stock: newStock })
@@ -97,8 +106,9 @@ function CreateProductForm() {
       const price = Number(priceStr);
       const stock = parseInt(stockStr, 10);
       if (!title || Number.isNaN(price) || price < 0 || Number.isNaN(stock) || stock < 0) return;
-      const cookieHeader = cookies().toString();
-      await fetch(`${process.env.NEXT_PUBLIC_BASE_URL || ''}/api/admin/products`, {
+  const cookieHeader = cookies().toString();
+  const base = await buildBaseUrl();
+  await fetch(`${base}/api/admin/products`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Cookie: cookieHeader },
   body: JSON.stringify({ title, slug, price, currency, stock, description_md, image_url })
@@ -126,8 +136,9 @@ function AdminPriceInlineForm({ productId, price }: { productId: number; price: 
       const priceStr = formData.get('price') as string | null;
       const newPrice = priceStr ? Number(priceStr) : NaN;
       if (Number.isNaN(newPrice) || newPrice < 0) return;
-      const cookieHeader = cookies().toString();
-      await fetch(`${process.env.NEXT_PUBLIC_BASE_URL || ''}/api/products/price`, {
+  const cookieHeader = cookies().toString();
+  const base = await buildBaseUrl();
+  await fetch(`${base}/api/products/price`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', Cookie: cookieHeader },
         body: JSON.stringify({ id: productId, price: newPrice })
@@ -144,8 +155,9 @@ function DeleteProductButton({ productId }: { productId: number }) {
   return (
     <form action={async () => {
       "use server";
-      const cookieHeader = cookies().toString();
-      await fetch(`${process.env.NEXT_PUBLIC_BASE_URL || ''}/api/admin/products`, {
+  const cookieHeader = cookies().toString();
+  const base = await buildBaseUrl();
+  await fetch(`${base}/api/admin/products`, {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json', Cookie: cookieHeader },
   body: JSON.stringify({ id: productId, hard: true })
@@ -165,8 +177,9 @@ function AdminCurrencyInlineForm({ productId, currency }: { productId: number; c
       "use server";
       const c = (formData.get('currency') as string | null)?.toUpperCase();
       if (!c || !/^[A-Z]{3}$/.test(c)) return;
-      const cookieHeader = cookies().toString();
-      await fetch(`${process.env.NEXT_PUBLIC_BASE_URL || ''}/api/products/price`, {
+  const cookieHeader = cookies().toString();
+  const base = await buildBaseUrl();
+  await fetch(`${base}/api/products/price`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', Cookie: cookieHeader },
         body: JSON.stringify({ id: productId, currency: c })
