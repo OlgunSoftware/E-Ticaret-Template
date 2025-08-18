@@ -8,6 +8,7 @@ type UiOrder = { id: number; order_number?: string; created_at: string; status: 
 
 export default function AccountMe() {
   const [user, setUser] = useState<any | null>(null);
+  const [checking, setChecking] = useState(true);
   const [editing, setEditing] = useState(false);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -74,6 +75,7 @@ export default function AccountMe() {
       setOrdersLoading(false);
     }
   }
+  setChecking(false);
     })();
   }, []);
 
@@ -130,6 +132,14 @@ export default function AccountMe() {
     }
     await loadAddresses();
     setMessage('Adres silindi'); setTimeout(() => setMessage(null), 2000);
+  }
+
+  if (checking) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12">
+        <div className="text-center text-gray-600">Yükleniyor…</div>
+      </div>
+    );
   }
 
   if (!user) {
