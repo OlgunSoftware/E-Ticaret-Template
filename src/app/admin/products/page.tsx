@@ -42,13 +42,13 @@ export default async function AdminProductsPage() {
   const [products, categories] = await Promise.all([getAllProducts(), getCategories()]);
 
   return (
-    <div className="bg-white rounded-xl shadow p-4">
+    <div className="w-full max-w-none bg-white rounded-xl shadow-md p-4">
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-xl font-semibold">Ürünler · Stok/Kategori/Resim Yönetimi</h2>
       </div>
 
       {/* Kategori oluştur (ayrı form, nested form hatasını önlemek için burada) */}
-      <div className="mb-4 bg-white rounded-xl p-3 shadow-sm border">
+  <div className="mb-4 bg-white rounded-xl p-3 shadow-md">
         <div className="flex items-center gap-3 flex-wrap">
           <div className="text-sm font-medium text-gray-700">Kategori Ekle:</div>
           <CreateCategoryInline />
@@ -60,8 +60,8 @@ export default async function AdminProductsPage() {
   <div className="h-4" />
       <div className="grid gap-3">
         {products.map((p) => (
-          <div key={p.id} className="rounded-xl shadow-md bg-white p-4">
-            <div className="grid grid-cols-1 md:grid-cols-[80px_1.2fr_1fr_180px_150px_220px_220px_100px] items-center gap-3">
+          <div key={p.id} className="rounded-xl shadow-md bg-white p-4 overflow-x-auto">
+            <div className="min-w-[1200px] grid grid-cols-1 md:grid-cols-[80px_1.2fr_1fr_180px_150px_220px_220px_100px] items-center gap-3">
               <div className="font-mono text-sm text-gray-600">#{p.id}</div>
               <div className="font-medium text-gray-900 truncate">{p.title}</div>
               <div className="text-gray-500 truncate">{p.slug}</div>
@@ -147,7 +147,7 @@ function CreateProductForm({ categories }: { categories: Category[] }) {
       <input name="price" type="number" step="0.01" min={0} placeholder="Fiyat" className="rounded-lg px-3 py-2 text-sm bg-gray-50 focus:bg-white focus:ring-2 focus:ring-black/10 outline-none" required />
       <input name="currency" defaultValue="TRY" maxLength={3} className="rounded-lg px-3 py-2 text-sm uppercase bg-gray-50 focus:bg-white focus:ring-2 focus:ring-black/10 outline-none" />
       <input name="stock" type="number" min={0} defaultValue={0} placeholder="Stok" className="rounded-lg px-3 py-2 text-sm bg-gray-50 focus:bg-white focus:ring-2 focus:ring-black/10 outline-none" />
-      <input name="image_url" placeholder="Resim URL" className="rounded-lg px-3 py-2 text-sm md:col-span-3 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-black/10 outline-none" />
+  <input name="image_url" placeholder="Resim URL" className="rounded-lg px-3 py-2 text-sm md:col-span-3 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-black/10 outline-none w-full" />
   <textarea name="description_md" placeholder="Açıklama (Markdown)" className="rounded-lg px-3 py-2 text-sm md:col-span-3 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-black/10 outline-none" rows={2} />
       <select name="category_id" className="rounded-lg px-3 py-2 text-sm md:col-span-2 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-black/10 outline-none">
         <option value="">Kategori (opsiyonel)</option>
@@ -239,7 +239,7 @@ function AdminImageInlineForm({ productId, imageUrl }: { productId: number; imag
       });
       revalidatePath('/admin/products');
     }} className="flex items-center gap-2">
-      <input name="image_url" defaultValue={imageUrl} className="w-48 border rounded px-2 py-1 text-sm" placeholder="Görsel URL" />
+  <input name="image_url" defaultValue={imageUrl} className="w-72 md:w-96 border rounded px-2 py-1 text-sm" placeholder="Görsel URL" />
       <button className="px-3 py-1.5 bg-black text-white rounded text-xs">Kaydet</button>
     </form>
   );
