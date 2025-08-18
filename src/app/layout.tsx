@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
@@ -36,10 +37,14 @@ export default function RootLayout({
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased bg-gray-50 text-gray-900`}>
         <CartProvider>
           <SessionProviderClient>
-            <Header />
+            <Suspense fallback={null}>
+              <Header />
+            </Suspense>
             <VisitorHeartbeat />
             <CookieConsent />
-            <main className="min-h-[calc(100vh-56px)]">{children}</main>
+            <Suspense fallback={null}>
+              <main className="min-h-[calc(100vh-56px)]">{children}</main>
+            </Suspense>
             <Footer />
           </SessionProviderClient>
         </CartProvider>

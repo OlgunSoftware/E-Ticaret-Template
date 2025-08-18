@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -64,6 +64,7 @@ export default function Header() {
   }
 
   return (
+    <Suspense fallback={null}>
     <header className="sticky top-0 z-50 bg-white shadow-md overflow-hidden">
       {/* Middle: logo + search + icons */}
       <div className="bg-white">
@@ -243,5 +244,6 @@ export default function Header() {
         </div>
       )}
     </header>
+  </Suspense>
   );
 }

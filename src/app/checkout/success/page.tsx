@@ -1,5 +1,6 @@
 "use client";
 import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import Link from "next/link";
 import { IconCheckCircle } from "@/components/icons";
 
@@ -8,6 +9,7 @@ export default function CheckoutSuccess() {
   const orderNo = params?.get("no") || params?.get("order");
 
   return (
+    <Suspense fallback={null}>
     <div className="mx-auto max-w-2xl px-4 py-20">
       <div className="bg-white rounded-2xl shadow-xl p-8 sm:p-10 text-center">
         <div className="mx-auto w-16 h-16 rounded-full bg-green-50 flex items-center justify-center">
@@ -31,5 +33,6 @@ export default function CheckoutSuccess() {
         </div>
       </div>
     </div>
+  </Suspense>
   );
 }

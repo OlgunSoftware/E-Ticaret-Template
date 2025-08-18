@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ProductCard } from "@/components/ProductCard";
 
@@ -46,6 +46,7 @@ export default function ProductsPage() {
   }, [qs]);
 
   return (
+    <Suspense fallback={null}>
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
       <div className="flex items-end justify-between mb-6">
         <div>
@@ -63,5 +64,6 @@ export default function ProductsPage() {
         </div>
       )}
     </div>
+  </Suspense>
   );
 }
