@@ -1,12 +1,20 @@
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import type { NextAuthOptions } from "next-auth";
 
+async function buildBaseUrl() {
+  const h = await headers();
+  const proto = h.get('x-forwarded-proto') || 'https';
+  const host = h.get('host') || (process.env.NEXTAUTH_URL ? new URL(process.env.NEXTAUTH_URL).host : 'localhost');
+  return `${proto}://${host}`;
+}
+
 async function getOrders(): Promise<any[]> {
   const cookieHeader = cookies().toString();
-  const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL || ''}/api/orders?status=all`, { cache: 'no-store', headers: { Cookie: cookieHeader } });
+  const base = await buildBaseUrl();
+  const res = await fetch(`${base}/api/orders?status=all`, { cache: 'no-store', headers: { Cookie: cookieHeader } });
   if (!res.ok) return [];
   return res.json();
 }
@@ -100,8 +108,9 @@ function AdminOrderInlineForm({ orderId, status, shipping_carrier, shipping_trac
       const shipped = formData.get('shipped') === 'on';
       const delivered = formData.get('delivered') === 'on';
 
-      const cookieHeader = cookies().toString();
-      await fetch(`${process.env.NEXT_PUBLIC_BASE_URL || ''}/api/orders`, {
+  const cookieHeader = cookies().toString();
+  const base = await buildBaseUrl();
+  await fetch(`${base}/api/orders`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', Cookie: cookieHeader },
         body: JSON.stringify({ id: orderId, status, shipping_carrier, shipping_tracking_number, shipped, delivered })
@@ -127,3 +136,7 @@ function AdminOrderInlineForm({ orderId, status, shipping_carrier, shipping_trac
     </form>
   );
 }
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
