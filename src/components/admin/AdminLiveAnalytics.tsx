@@ -17,8 +17,9 @@ export default function AdminLiveAnalytics() {
       } catch {}
       finally { if (!stopped) setLoading(false); }
     }
-    fetchStats();
-    const iv = setInterval(fetchStats, 5000);
+  // Initial fetch, then poll every 10 minutes to reduce load
+  fetchStats();
+  const iv = setInterval(fetchStats, 10 * 60 * 1000);
     return () => { stopped = true; clearInterval(iv); };
   }, []);
 
