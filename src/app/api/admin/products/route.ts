@@ -12,10 +12,11 @@ export async function GET() {
       return NextResponse.json({ error: "Yetkisiz" }, { status: 403 });
     }
 
-    const products = await prisma.product.findMany({
+  const products = await prisma.product.findMany({
       orderBy: { created_at: 'desc' },
       select: {
-        id: true, title: true, slug: true, stock: true, price: true, currency: true,
+    id: true, title: true, slug: true, stock: true, price: true, currency: true,
+    description_md: true,
         category_id: true,
         images: { where: { is_primary: true }, take: 1, select: { id: true, url: true } }
       }
@@ -43,12 +44,17 @@ export async function PATCH(req: Request) {
     const id = Number(body?.id);
     const image_url = typeof body?.image_url === 'string' ? body.image_url.trim() : undefined;
     const category_id = body?.category_id === null ? null : (Number.isInteger(body?.category_id) ? Number(body.category_id) : undefined);
+    const description_md = typeof body?.description_md === 'string' ? body.description_md : undefined;
     if (!Number.isInteger(id)) return NextResponse.json({ error: 'Geçersiz ürün' }, { status: 400 });
 
     const updated = await prisma.$transaction(async (tx) => {
       // Update category if provided
       if (category_id !== undefined) {
         await tx.product.update({ where: { id }, data: { category_id: category_id ?? null } });
+      }
+      // Update description if provided
+      if (description_md !== undefined) {
+        await tx.product.update({ where: { id }, data: { description_md } });
       }
       // Update primary image if provided
       if (typeof image_url === 'string') {

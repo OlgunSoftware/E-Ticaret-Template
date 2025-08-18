@@ -5,7 +5,7 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { revalidatePath } from "next/cache";
 import type { NextAuthOptions } from "next-auth";
 
-type Product = { id: number; title: string; slug: string; stock: number; price: number; currency: string; category_id?: number | null; images?: { id: number; url: string }[] };
+type Product = { id: number; title: string; slug: string; stock: number; price: number; currency: string; description_md?: string | null; category_id?: number | null; images?: { id: number; url: string }[] };
 
 type Category = { id: number; name: string };
 
@@ -91,6 +91,10 @@ export default async function AdminProductsPage() {
                 <div className="text-xs text-gray-500 mb-1">Kategori</div>
                 <AdminCategoryInlineForm productId={p.id} categoryId={p.category_id ?? null} categories={categories} />
               </div>
+              <div>
+                <div className="text-xs text-gray-500 mb-1">Açıklama (Markdown)</div>
+                <AdminDescriptionInlineForm productId={p.id} description_md={p.description_md ?? ''} />
+              </div>
               <div className="sm:col-span-2">
                 <div className="text-xs text-gray-500 mb-1">Görsel URL</div>
                 <AdminImageInlineForm productId={p.id} imageUrl={p.images?.[0]?.url ?? ''} />
@@ -125,6 +129,28 @@ function AdminStockInlineForm({ productId, stock }: { productId: number; stock: 
     }} className="flex items-center gap-2">
       <input name="stock" defaultValue={stock} type="number" min={0} className="w-full max-w-xs border rounded px-2 py-1 text-sm" />
       <button className="px-3 py-1.5 bg-black text-white rounded text-xs">Kaydet</button>
+    </form>
+  );
+}
+
+function AdminDescriptionInlineForm({ productId, description_md }: { productId: number; description_md: string; }) {
+  return (
+    <form action={async (formData: FormData) => {
+      "use server";
+      const desc = (formData.get('description_md') as string | null) ?? '';
+      const cookieHeader = (await cookies()).toString();
+      const base = await buildBaseUrl();
+      await fetch(`${base}/api/admin/products`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Cookie: cookieHeader },
+        body: JSON.stringify({ id: productId, description_md: desc })
+      });
+      revalidatePath('/admin/products');
+    }} className="flex flex-col gap-2">
+      <textarea name="description_md" defaultValue={description_md} rows={4} className="w-full border rounded px-2 py-2 text-sm" placeholder="Ürün açıklaması (Markdown destekli)" />
+      <div className="flex justify-end">
+        <button className="px-3 py-1.5 bg-black text-white rounded text-xs">Kaydet</button>
+      </div>
     </form>
   );
 }
