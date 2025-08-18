@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+Bu repo, Next.js 15 App Router + Tailwind CSS ile kurulu, büyük ölçekli e‑ticaret altyapısı için başlangıç iskeletidir.
 
-## Getting Started
+Özellikler
+- Typescript, App Router (src/app)
+- Tailwind CSS v4
+- Basit sepet store'u (localStorage kalıcılığı)
+- Ürün listeleme, ürün detay, sepet, ödeme sayfaları
+- Mock veri ve örnek API route (`/api/products`)
 
-First, run the development server:
+Geliştirme
 
-```bash
+```pwsh
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Üretim
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```pwsh
+npm run build
+npm start
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Yapı
+- `src/types`: domain tipleri (Product, Cart, Price)
+- `src/data`: mock veri
+- `src/store`: sepet context'i
+- `src/components`: ortak UI
+- `src/app`: sayfalar, route'lar, API
 
-## Learn More
+## Prisma / PostgreSQL
 
-To learn more about Next.js, take a look at the following resources:
+1. Ortam değişkenleri `.env` dosyası oluştur:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```env
+DATABASE_URL="postgresql://USER:PASSWORD@HOST:PORT/DBNAME?schema=public"
+SHADOW_DATABASE_URL="postgresql://USER:PASSWORD@HOST:PORT/DBNAME_shadow?schema=public"
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+2. Şema düzenlemek için `prisma/schema.prisma` dosyasını aç.
 
-## Deploy on Vercel
+3. Client ve migrasyon üret:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```pwsh
+npm install
+npm run prisma:generate
+npm run prisma:migrate -- --name init
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+4. Geliştirme sırasında tablo verisini incelemek için:
+
+```pwsh
+npm run prisma:studio
+```
+
+### Notlar
+- Tetikleyici (trigger) fonksiyonları Prisma şemasında tutulmaz; bunları migration SQL dosyalarına manuel ekleyebilirsin.
+- Ürün / variant ilişkileri ve indeksler büyük ölçüde şemaya yansıtıldı. Performans için gerekli ekstra composite index'leri migration içine ekleyebilirsin.
+- `src/lib/prisma.ts` tekil PrismaClient instance'ı sağlar.
+

@@ -1,0 +1,325 @@
+// Prisma schema generated to mirror the provided PostgreSQL DDL.
+// Some advanced triggers / functions not represented (Prisma doesn't manage them directly).
+// Add them via SQL migrations after initial setup if needed.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  // shadowDatabaseUrl can be set via env var SHADOW_DATABASE_URL if needed
+}
+
+// Enums (multi-line for Prisma parser)
+enum UserRole {
+  customer
+  admin
+  staff
+}
+
+enum ProductStatus {
+  draft
+  active
+  archived
+}
+
+enum StockReason {
+  order
+  refund
+  manual_add
+  manual_subtract
+  adjustment
+  transfer
+  reserve
+  release
+}
+
+enum EventType {
+  view
+  add_to_cart
+  remove_from_cart
+  wishlist
+  share
+}
+
+enum OrderStatus {
+  pending
+  paid
+  processing
+  shipped
+  delivered
+  cancelled
+  refunded
+}
+
+model app_user {
+  id             Int           @id @default(autoincrement())
+  // CITEXT not natively supported; column will be altered to citext via migration SQL if desired
+  email          String        @unique @db.Text
+  password_hash  String?       @db.Text
+  first_name     String?       @db.VarChar(120)
+  last_name      String?       @db.VarChar(120)
+  role           UserRole      @default(customer)
+  failed_attempts Int          @default(0)
+  last_login_at  DateTime?     @db.Timestamptz(6)
+  created_at     DateTime      @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime      @default(now()) @db.Timestamptz(6)
+  identities     user_identity[]
+  reviews        review[]
+  review_votes   review_vote[]
+  product_events product_event[]
+  addresses      address[]
+  orders         order[]
+  favorites      favorite[]
+  visitor_sessions visitor_session[]
+}
+
+model user_identity {
+  id           Int       @id @default(autoincrement())
+  user_id      Int
+  provider     String    @db.Text
+  provider_uid String    @db.Text
+  created_at   DateTime  @default(now()) @db.Timestamptz(6)
+
+  user app_user @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([provider, provider_uid])
+  @@unique([user_id, provider])
+}
+
+model category {
+  id         Int        @id @default(autoincrement())
+  name       String     @db.Text
+  created_at DateTime   @default(now()) @db.Timestamptz(6)
+  updated_at DateTime   @default(now()) @db.Timestamptz(6)
+  products   product[]
+}
+
+model product {
+  id             Int             @id @default(autoincrement())
+  category_id    Int?
+  slug           String          @unique @db.Text
+  title          String          @db.Text
+  
+  description_md String?         @db.Text
+  material       String?         @db.Text
+  brand          String?         @db.Text
+  status         ProductStatus   @default(draft)
+  base_currency  String          @db.Char(3)
+  // Yeni eklenen direkt ürün fiyat alanları
+  price           Decimal        @default(0) @db.Decimal(12, 2)
+  compare_at_price Decimal?      @db.Decimal(12, 2)
+  currency        String         @default("TRY") @db.Char(3)
+  avg_rating     Decimal         @default(0) @db.Decimal(3, 2)
+  review_count   Int             @default(0)
+  stock          Int             @default(0)
+  created_at     DateTime        @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime        @default(now()) @db.Timestamptz(6)
+
+  category       category?       @relation(fields: [category_id], references: [id])
+  images         product_image[]
+  reviews        review[]
+  tags           product_tag[]
+  events         product_event[]
+  favorites      favorite[]
+  order_items    order_item[]
+}
+
+model tag {
+  id    Int          @id @default(autoincrement())
+  slug  String       @unique @db.Text
+  name  String       @db.Text
+  products product_tag[]
+}
+
+model product_tag {
+  product_id Int
+  tag_id     Int
+
+  product product @relation(fields: [product_id], references: [id], onDelete: Cascade)
+  tag     tag     @relation(fields: [tag_id], references: [id], onDelete: Cascade)
+
+  @@id([product_id, tag_id])
+}
+
+model attribute {
+  id        Int              @id @default(autoincrement())
+  code      String           @unique @db.Text
+  label     String           @db.Text
+  data_type String           @default("text") @db.Text
+  values    attribute_value[]
+}
+
+model attribute_value {
+  id           Int                    @id @default(autoincrement())
+  attribute_id Int
+  value        String                 @db.Text
+
+  attribute attribute @relation(fields: [attribute_id], references: [id], onDelete: Cascade)
+
+  @@unique([attribute_id, value])
+}
+
+
+// price_history model kaldırıldı (fiyat geçmişi tutulmuyor)
+
+model product_image {
+  id         Int             @id @default(autoincrement())
+  product_id Int
+  variant_id Int?
+  url        String          @db.Text
+  alt        String?         @db.Text
+  position   Int             @default(0)
+  is_primary Boolean         @default(false)
+
+  product product @relation(fields: [product_id], references: [id], onDelete: Cascade)
+
+  @@index([variant_id])
+  // Partial unique (only where is_primary=true) not expressible in Prisma yet; add via SQL migration.
+  @@index([product_id, position])
+}
+
+model review {
+  id            Int         @id @default(autoincrement())
+  product_id    Int
+  user_id       Int?
+  rating        Int
+  title         String?     @db.Text
+  body          String?     @db.Text
+  is_approved   Boolean     @default(false)
+  helpful_count Int         @default(0)
+  created_at    DateTime    @default(now()) @db.Timestamptz(6)
+
+  user    app_user? @relation(fields: [user_id], references: [id], onDelete: SetNull)
+  product product   @relation(fields: [product_id], references: [id], onDelete: Cascade)
+  votes   review_vote[]
+
+  @@index([product_id])
+  @@index([user_id])
+  @@index([is_approved])
+}
+
+model review_vote {
+  review_id  Int
+  user_id    Int
+  is_helpful Boolean
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+
+  review review   @relation(fields: [review_id], references: [id], onDelete: Cascade)
+  user   app_user @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@id([review_id, user_id])
+}
+
+// note: `wishlist` renamed to `favorite` above; legacy wishlist table removed from Prisma schema
+
+model favorite {
+  id         Int      @id @default(autoincrement())
+  user_id    Int
+  product_id Int
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+
+  user    app_user @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  product product  @relation(fields: [product_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, product_id])
+  @@index([product_id])
+}
+
+model product_event {
+  id          Int        @id @default(autoincrement())
+  product_id  Int
+  variant_id  Int?
+  user_id     Int?
+  session_id  String?    @db.Text
+  event_type  EventType?
+  meta        Json?
+  created_at  DateTime   @default(now()) @db.Timestamptz(6)
+
+  product product @relation(fields: [product_id], references: [id], onDelete: Cascade)
+  user    app_user? @relation(fields: [user_id], references: [id], onDelete: SetNull)
+
+  @@index([product_id])
+  @@index([event_type])
+  @@index([created_at])
+  @@index([product_id, event_type, created_at])
+}
+
+// ---- New models for addresses and orders ----
+
+model address {
+  id          Int       @id @default(autoincrement())
+  user_id     Int
+  label       String?   @db.Text
+  street      String    @db.Text
+  city        String    @db.Text
+  state       String?   @db.Text
+  postal_code String?   @db.Text
+  country     String    @db.Text
+  phone       String?   @db.Text
+  is_default  Boolean   @default(false)
+  created_at  DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime  @default(now()) @db.Timestamptz(6)
+
+  user app_user @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  shipped_orders order[]
+
+  @@index([user_id])
+}
+
+model order {
+  id                 Int         @id @default(autoincrement())
+  user_id            Int
+  shipping_address_id Int?
+  total_amount       Decimal     @db.Decimal(12, 2)
+  currency           String      @db.Char(3) @default("TRY")
+  status             OrderStatus @default(pending)
+  order_number       String?     @unique @db.VarChar(16)
+  shipping_carrier   String?     @db.Text
+  shipping_tracking_number String? @db.Text
+  shipped_at         DateTime?   @db.Timestamptz(6)
+  delivered_at       DateTime?   @db.Timestamptz(6)
+  placed_at          DateTime    @default(now()) @db.Timestamptz(6)
+  created_at         DateTime    @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime    @default(now()) @db.Timestamptz(6)
+
+  user             app_user @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  shipping_address  address? @relation(fields: [shipping_address_id], references: [id], onDelete: SetNull)
+  items             order_item[]
+
+  @@index([user_id])
+  @@index([status])
+}
+
+model order_item {
+  id         Int      @id @default(autoincrement())
+  order_id   Int
+  product_id Int
+  quantity   Int      @default(1)
+  unit_price Decimal  @db.Decimal(12, 2)
+  total_price Decimal @db.Decimal(12, 2)
+
+  order   order   @relation(fields: [order_id], references: [id], onDelete: Cascade)
+  product product @relation(fields: [product_id], references: [id], onDelete: Cascade)
+
+  @@index([order_id])
+  @@index([product_id])
+}
+
+// --- Site analytics: visitor sessions for real-time online users and total visits ---
+model visitor_session {
+  id          String    @id @default(cuid())
+  session_id  String    @unique @db.Text
+  user_id     Int?
+  user_agent  String?   @db.Text
+  first_seen  DateTime  @default(now()) @db.Timestamptz(6)
+  last_seen   DateTime  @default(now()) @db.Timestamptz(6)
+
+  user app_user? @relation(fields: [user_id], references: [id], onDelete: SetNull)
+
+  @@index([last_seen])
+}
+

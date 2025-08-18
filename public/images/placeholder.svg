@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600" role="img" aria-label="Placeholder">
+  <rect width="600" height="600" fill="#f3f4f6" />
+  <path d="M0 500 L200 350 L300 430 L450 320 L600 420 L600 600 L0 600 Z" fill="#e5e7eb" />
+  <circle cx="180" cy="240" r="60" fill="#e5e7eb" />
+  <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#9ca3af" font-family="Arial, Helvetica, sans-serif" font-size="24">Image</text>
+</svg>
