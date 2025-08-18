@@ -13,7 +13,7 @@ const nav = [
   { label: "Bileklik", href: "/products?category=Bileklik" },
   { label: "Pandora", href: "/products?category=Pandora" },
   { label: "Çelik Kolyeler", href: "/products?category=Çelik Kolyeler" },
-  { label: "Küpeler", href: "/products?category=Kolyeler" },
+  { label: "Küpeler", href: "/products?category=Küpeler" },
 ];
 
 function HeaderIcon({

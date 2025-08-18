@@ -39,7 +39,7 @@ const desktopSections = [
       { label: "Charm'lar", href: "/products?category=Charm" },
       { label: "Bileklikler", href: "/products?category=Bileklik" },
       
-      { label: "Kolyeler", href: "/products?category=Kolyeler" },
+  { label: "Küpeler", href: "/products?category=Küpeler" },
       
       { label: "Pandora", href: "/products?category=Pandora" },
 
