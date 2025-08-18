@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/app/api/auth/[...nextauth]/route';
-import prisma from '@/lib/prisma';
+import { prisma } from '@/lib/prisma';
 import bcrypt from 'bcryptjs';
 
 export async function POST(req: Request) {
@@ -30,3 +30,8 @@ export async function POST(req: Request) {
 
   return NextResponse.json({ success: true });
 }
+
+// Ensure this route only runs on the server at runtime and is never statically evaluated
+export const runtime = 'node';
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
