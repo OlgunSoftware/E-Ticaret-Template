@@ -32,6 +32,6 @@ export async function POST(req: Request) {
 }
 
 // Ensure this route only runs on the server at runtime and is never statically evaluated
-export const runtime = 'node';
+export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
