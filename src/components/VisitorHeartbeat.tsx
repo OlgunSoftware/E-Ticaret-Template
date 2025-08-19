@@ -35,9 +35,11 @@ export default function VisitorHeartbeat() {
       } catch {}
     }
 
-    // initial ping and then every 30s
+    // initial ping and then every 10 minutes (and only when tab is visible)
     ping();
-    const iv = setInterval(() => { if (!stopped) ping(); }, 30_000);
+    const iv = setInterval(() => {
+      if (!stopped && document.visibilityState === "visible") ping();
+    }, 10 * 60 * 1000);
 
     // on visibility change, ping when coming back
     const onVis = () => { if (document.visibilityState === "visible") ping(); };

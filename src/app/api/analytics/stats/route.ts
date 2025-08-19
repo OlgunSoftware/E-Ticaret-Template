@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 export async function GET() {
   try {
     const now = new Date();
-    const fiveMinAgo = new Date(now.getTime() - 5 * 60 * 1000);
+  const fiveMinAgo = new Date(now.getTime() - 15 * 60 * 1000);
 
     // Ensure table exists (idempotent)
     await prisma.$executeRawUnsafe(
@@ -34,7 +34,7 @@ export async function GET() {
     const onlineCount = Number(onlineCountRow?.[0]?.count ?? 0);
     const totalVisits = Number(totalVisitsRow?.[0]?.count ?? 0);
 
-    return NextResponse.json({ online: onlineCount, total: totalVisits, windowMinutes: 5 });
+  return NextResponse.json({ online: onlineCount, total: totalVisits, windowMinutes: 15 });
   } catch (e) {
     console.error("analytics stats error", e);
     return NextResponse.json({ online: 0, total: 0 }, { status: 500 });

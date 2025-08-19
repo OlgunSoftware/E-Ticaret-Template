@@ -12,7 +12,7 @@ async function buildBaseUrl() {
 }
 
 async function getOrders(): Promise<any[]> {
-  const cookieHeader = cookies().toString();
+  const cookieHeader = (await cookies()).toString();
   const base = await buildBaseUrl();
   const res = await fetch(`${base}/api/orders?status=all`, { cache: 'no-store', headers: { Cookie: cookieHeader } });
   if (!res.ok) return [];
@@ -48,6 +48,7 @@ export default async function AdminOrdersPage() {
               <div className="text-gray-500">Müşteri</div>
               <div className="text-gray-800">{o.customer?.full_name || o.customer?.email || '-'}</div>
               {o.customer?.email && <div className="text-gray-500">{o.customer.email}</div>}
+              {o.shipping_address?.phone && <div className="text-gray-500">{o.shipping_address.phone}</div>}
             </div>
             <div className="space-y-1">
               <div className="text-gray-500">Adres</div>
