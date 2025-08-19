@@ -177,7 +177,7 @@ const Footer = () => {
 
               <div className="flex items-center gap-3">
                 {[
-                  { name: "Instagram", Icon: SocialIcons.Instagram, href: "https://instagram.com/dncharme" },
+                  { name: "Instagram", Icon: SocialIcons.Instagram, href: "https://www.instagram.com/dncharme04/" },
                   { name: "Facebook", Icon: SocialIcons.Facebook, href: "https://facebook.com/dncharme" },
                   { name: "Twitter", Icon: SocialIcons.Twitter, href: "https://twitter.com/dncharme" },
                   { name: "Pinterest", Icon: SocialIcons.Pinterest, href: "https://pinterest.com/dncharme" },

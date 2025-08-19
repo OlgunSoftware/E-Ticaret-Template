@@ -35,15 +35,15 @@ export default async function AdminOrdersPage() {
       </div>
       {orders.map((o) => (
         <div key={o.id} className="bg-white rounded-xl shadow p-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
               <span className="font-mono text-sm text-gray-600">#{o.order_number || o.id}</span>
-              <span className="text-sm text-gray-500">{new Date(o.created_at).toLocaleString('tr-TR')}</span>
               <span className="text-sm px-2 py-0.5 rounded-full bg-gray-100 text-gray-800">{statusTR(o.status)}</span>
             </div>
+            <div className="text-sm text-gray-500">{new Date(o.created_at).toLocaleString('tr-TR')}</div>
             <div className="text-sm font-medium">{Number(o.total_amount).toFixed(2)} {o.currency} · {pieces(o)} parça</div>
           </div>
-          <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+          <div className="mt-3 grid grid-cols-1 gap-3 text-sm">
             <div className="space-y-1">
               <div className="text-gray-500">Müşteri</div>
               <div className="text-gray-800">{o.customer?.full_name || o.customer?.email || '-'}</div>
@@ -61,9 +61,9 @@ export default async function AdminOrdersPage() {
           </div>
           <div className="mt-3 grid gap-2">
             <div className="text-xs text-gray-500">Ürünler</div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 gap-2">
               {(o.items || []).map((it: any, idx: number) => (
-                <div key={idx} className="rounded-lg bg-gray-50 p-2 flex items-center justify-between">
+                <div key={idx} className="rounded-lg bg-gray-50 p-2 flex flex-col items-start gap-1">
                   <div className="truncate text-gray-700">{it.title}</div>
                   <div className="text-xs text-gray-500">x{it.quantity} · {Number(it.total_price).toFixed(2)} {o.currency}</div>
                 </div>
@@ -109,14 +109,14 @@ function AdminOrderInlineForm({ orderId, status, shipping_carrier, shipping_trac
       const shipped = formData.get('shipped') === 'on';
       const delivered = formData.get('delivered') === 'on';
 
-  const cookieHeader = cookies().toString();
+  const cookieHeader = (await cookies()).toString();
   const base = await buildBaseUrl();
   await fetch(`${base}/api/orders`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', Cookie: cookieHeader },
         body: JSON.stringify({ id: orderId, status, shipping_carrier, shipping_tracking_number, shipped, delivered })
       });
-    }} className="flex items-center gap-2">
+    }} className="flex flex-col items-start gap-2">
       <select name="status" defaultValue={status || ''} className="border rounded px-2 py-1 text-sm">
         <option value="">Durumu değiştir</option>
         <option value="processing">Hazırlanıyor</option>
