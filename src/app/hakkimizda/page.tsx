@@ -11,16 +11,16 @@ export default function AboutPage() {
         <span className="sparkle" style={{ top: '60%', left: '92%', width: 7, height: 7 }} />
         <span className="sparkle" style={{ top: '78%', left: '18%', width: 6, height: 6 }} />
 
-        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-2 shimmer">D&N CHARME</h1>
+        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-2 shimmer">LOGO</h1>
         <h2 className="text-lg text-gray-500 mb-6">Ulaşılan Sade ve En Gösterişli Güzellik</h2>
 
         <div className="prose prose-lg text-gray-700">
           <p>
-            D&N CHARME, güzelliği ulaşılmaz bir hayal olmaktan çıkarıyor. Bizim için gerçek zarafet; abartıdan uzak, sade ama çarpıcı bir ışıltıda gizli. Her parça, en yalın hâliyle bile dikkat çekmeyi başarır. Çünkü biz gösterişi parıltıda değil, detayda ararız.
+            LOGO, güzelliği ulaşılmaz bir hayal olmaktan çıkarıyor. Bizim için gerçek zarafet; abartıdan uzak, sade ama çarpıcı bir ışıltıda gizli. Her parça, en yalın hâliyle bile dikkat çekmeyi başarır. Çünkü biz gösterişi parıltıda değil, detayda ararız.
           </p>
 
           <p>
-            Minimal dokunuşlarla maksimum etki yaratan D&N CHARME koleksiyonları, şıklığın yeni tanımıdır. Herkesin kendini özel hissedebileceği, dokunduğu an fark yaratacağı tasarımlar sunuyoruz.
+            Minimal dokunuşlarla maksimum etki yaratan LOGO koleksiyonları, şıklığın yeni tanımıdır. Herkesin kendini özel hissedebileceği, dokunduğu an fark yaratacağı tasarımlar sunuyoruz.
           </p>
 
           <p className="font-semibold">
@@ -28,7 +28,7 @@ export default function AboutPage() {
           </p>
 
           <p className="mt-6 italic text-gray-600">
-            D&N CHARME ile fark edilmek için çaba harcamazsınız — sadece kendiniz olmanız yeterlidir.
+            LOGO ile fark edilmek için çaba harcamazsınız — sadece kendiniz olmanız yeterlidir.
           </p>
         </div>
 

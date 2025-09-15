@@ -59,7 +59,7 @@ const desktopSections = [
   {
     title: "Hakkımızda",
     links: [
-      { label: "D&N Charme", href: "/hakkimizda" },
+      { label: "LOGO", href: "/hakkimizda" },
       
     ],
   },
@@ -177,11 +177,11 @@ const Footer = () => {
 
               <div className="flex items-center gap-3">
                 {[
-                  { name: "Instagram", Icon: SocialIcons.Instagram, href: "https://www.instagram.com/dncharme04/" },
-                  { name: "Facebook", Icon: SocialIcons.Facebook, href: "https://facebook.com/dncharme" },
-                  { name: "Twitter", Icon: SocialIcons.Twitter, href: "https://twitter.com/dncharme" },
-                  { name: "Pinterest", Icon: SocialIcons.Pinterest, href: "https://pinterest.com/dncharme" },
-                  { name: "Youtube", Icon: SocialIcons.Youtube, href: "https://youtube.com/dncharme" },
+                  { name: "Instagram", Icon: SocialIcons.Instagram, href: "https://www.instagram.com//" },
+                  { name: "Facebook", Icon: SocialIcons.Facebook, href: "https://facebook.com/" },
+                  { name: "Twitter", Icon: SocialIcons.Twitter, href: "https://twitter.com/" },
+                  { name: "Pinterest", Icon: SocialIcons.Pinterest, href: "https://pinterest.com/" },
+                  { name: "Youtube", Icon: SocialIcons.Youtube, href: "https://youtube.com/" },
                 ].map(({ name, Icon, href }) => (
                   <a
                     key={name}
@@ -197,7 +197,7 @@ const Footer = () => {
               </div>
 
               <div className="text-sm text-gray-500 text-center md:text-right">
-                © {new Date().getFullYear()} D&N Charme. Tüm hakları saklıdır.
+                © {new Date().getFullYear()} Tüm hakları saklıdır.
               </div>
             </div>
           </div>
