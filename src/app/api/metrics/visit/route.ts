@@ -1,2 +1,2 @@
-export { dynamic } from "@/app/api/analytics/visit/route";
+export const dynamic = 'force-dynamic';
 export { POST } from "@/app/api/analytics/visit/route";
